@@ -46,7 +46,8 @@ def allowed(area, name):
     if area == 'src':
         return area + '/' + name == SHADER
     return (name.startswith('hwpctrl-ocx/src/') or
-            name in {'hwpctrl-ocx/README.md', 'hwpctrl-ocx/package.json', 'editor/index.d.ts', 'editor/README.md', 'editor/package.json'})
+            name in {'hwpctrl-ocx/README.md', 'hwpctrl-ocx/package.json'} or
+            (name.startswith('editor/') and not name.startswith('editor/tests/')))
 
 def get_tree(sha, recursive=False):
     tree = upstream('git/trees/' + sha + ('?recursive=1' if recursive else ''))
