@@ -15,19 +15,20 @@ execFileSync('tar', ['-xf', archive, '-C', source]);
 const studio = resolve(source, 'rhwp-studio');
 const packagePath = resolve(studio, 'package.json');
 const lockPath = resolve(studio, 'package-lock.json');
-// The v0.9.1 commit references an AJV vendor directory absent from the
-// public source tree. Use the verified npm release and preserve the locked
-// fast-uri override. The upstream source archive itself stays byte-for-byte pinned.
-if (spec.version === '0.9.1') {
-  const pkg = JSON.parse(readFileSync(packagePath));
-  const lock = JSON.parse(readFileSync(lockPath));
+// Upstream commits referencing an AJV vendor directory absent from the public
+// source tree are rewritten in the extracted build copy to the verified npm
+// release while preserving the locked fast-uri override. The upstream source
+// archive itself stays byte-for-byte pinned.
+const pkg = JSON.parse(readFileSync(packagePath));
+const lock = JSON.parse(readFileSync(lockPath));
+const vendor = 'file:../vendor/npm/ajv';
+if (pkg.devDependencies?.ajv === vendor) {
   const node = lock.packages['node_modules/ajv'];
-  const vendor = 'file:../vendor/npm/ajv';
-  if (pkg.devDependencies.ajv !== vendor || lock.packages[''].devDependencies.ajv !== vendor ||
-      pkg.overrides['ajv@^8.0.0'] !== '$ajv' || node.resolved !== vendor ||
-      node.version !== '8.20.0' || node.dependencies['fast-uri'] !== '4.2.2' ||
-      lock.packages['node_modules/fast-uri'].version !== '4.2.2') {
-    throw new Error('Unrecognized Studio 0.9.1 AJV dependency lock');
+  if (lock.packages[''].devDependencies?.ajv !== vendor ||
+      pkg.overrides?.['ajv@^8.0.0'] !== '$ajv' || node?.resolved !== vendor ||
+      node.version !== '8.20.0' || node.dependencies?.['fast-uri'] !== '4.2.2' ||
+      lock.packages['node_modules/fast-uri']?.version !== '4.2.2') {
+    throw new Error(`Unrecognized Studio ${spec.version} AJV dependency lock`);
   }
   pkg.devDependencies.ajv = node.version;
   pkg.overrides['ajv@^8.0.0'] = {'.':'$ajv','fast-uri':'4.2.2'};
