@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | Node.js / npm | 24.21.0 / 11.19.0 | 개발·검증 runtime |
 | @slack/bolt | 5.1.0 | MIT / Slack HTTP 서명 검증·명령·메뉴 수신 |
-| @rhwp/core | 0.9.2 | MIT / HWP·HWPX 파싱, SVG |
-| @rhwp/editor / rhwp-studio | 0.9.2 | MIT / 공식 iframe SDK와 전체 편집 UI |
+| @rhwp/core | 0.9.3 | MIT / HWP·HWPX 파싱, SVG |
+| @rhwp/editor / rhwp-studio | 0.9.3 | MIT / 공식 iframe SDK와 전체 편집 UI |
 | Vite | 8.3.0 | MIT / 호스트·Studio 빌드 |
 | TypeScript / @types/node | 5.9.3 / 24.13.4 | Apache-2.0 / MIT, 타입 검사 |
 | tsx | 4.23.13 | MIT / Node 테스트 실행 |
@@ -17,20 +17,20 @@
 
 ## rhwp 원본
 
-- [v0.8.6 소스](https://github.com/edwardkim/rhwp/tree/v0.8.6), commit `f1f9c6ae58344ee9368996d3543f76b9345cf227`.
-- npm integrity: `sha512-ZMO2QMHbR4v7t86feMWiRJ4QozjjqHDGv4PyzTT4LyMuX1LeUpmQaOHrGLQpbYMJV0IWCYjVRewKqkXx+w16XQ==`.
-- WASM 원본 크기: 9,936,164 bytes. 엔진 소스·배포 바이너리는 수정하지 않습니다.
+- [v0.9.3 소스](https://github.com/edwardkim/rhwp/tree/d29161a12171a8dab4982089752b25414fd2bd4f)는 `studio/upstream.json`의 커밋과 일치합니다.
+- `@rhwp/core`와 `@rhwp/editor`의 npm 무결성 값은 [package-lock.json](../package-lock.json)의 각 패키지 `integrity` 항목에서 확인할 수 있습니다. 엔진 소스와 배포 바이너리는 수정하지 않습니다.
+
+### v0.8.6에서 확인한 조판 동작
+
 - [실제 측정 구현](https://github.com/edwardkim/rhwp/blob/v0.8.6/src/renderer/layout/text_measurement.rs)은 내장 메트릭을 사용합니다. npm README의 `globalThis.measureTextWidth` 예제는 이 버전 SVG 조판의 실제 콜백 계약이 아닙니다. 불필요한 콜백이나 window/canvas 흉내를 추가하지 않았습니다.
 
 ## 폰트와 자산
 
 Studio upstream의 `assets/fonts`를 그대로 자체 호스팅하고 폰트 family를 앱에서 재매핑하지 않습니다. 외부 CDN 폰트는 빌드 설정과 CSP로 차단합니다. upstream의 `LICENSE`, `THIRD_PARTY_LICENSES.md` 및 폰트 고지를 배포 자산에 포함합니다.
 
-`studio/upstream.json`이 commit과 선택 경로의 `git archive` SHA-256을 고정합니다. `prepare:studio`는 archive 해시를 확인하고 매번 원본 파일을 추출합니다. 원본 checkout은 수정하지 않으며 `studio/vite.config.ts`의 명시적 build overlay만 적용합니다. 수정 대상 앵커가 달라지면 빌드가 실패합니다. source archive SHA-256: `1e6b1533ba77078fa134112487f18872d9bc30382838ff558532643e3c37ee0e`.
+`studio/upstream.json`은 업스트림 커밋과 [Studio 빌드용 아카이브](development.md)의 SHA-256을 고정합니다. `scripts/prepare-studio-archive.py`는 `studio/source-files.json`의 파일 목록과 해시를 검증해 아카이브를 생성합니다. `prepare:studio`는 아카이브 해시를 확인하고 매번 새로 추출합니다. AJV 의존성 보정은 추출본에만 적용하며 `studio/vite.config.ts`의 수정 대상 코드가 달라지면 빌드가 실패합니다.
 
 Studio 전이 의존성은 고정 archive 안의 `rhwp-studio/package-lock.json`으로 설치합니다. 앱 SDK/core는 앱의 lockfile을 사용합니다. PWA 플러그인을 활성화하지 않으며 샘플 문서는 배포하지 않습니다. CanvasKit은 upstream 선택 경로로 포함되지만 기본 검증 renderer는 SDK 기본 Canvas2D입니다. CanvasKit의 Node `fs/path` 외부화 경고와 큰 청크 경고는 빌드 시 표시됩니다.
-
-SDK integrity: `sha512-Hc/rHrQrgZqJ2OSWNsPd/8tKyfnLer8M9r+U81yphJ7O8LaXLuv5A2yUub2fhFnfaYyfl76LfOIMsfcD0/dXgA==`.
 
 ## 문서 fixture
 
@@ -75,4 +75,4 @@ Node 24.21.0-bookworm-slim 기반 이미지 digest는 `sha256:2fe369e969550cde8e
 3. HWP/HWPX·단문/장문·반복·실패 복구 및 출력 시각 비교를 실행하고 CI를 확인합니다. 레이아웃 변화가 있으면 업스트림 변화와 이번 앱 변경을 분리해 기록합니다.
 4. 새 이미지 digest로 별도 후보를 검증하고 Cloud Run revision을 전환합니다. 새 revision은 새 runtime/cache를 만들며 이전 이미지 digest를 rollback용으로 남깁니다.
 
-WASM 파일 하나를 운영 중 교체하거나 업스트림 커밋마다 자동으로 운영에 반영하지 않습니다. 이번 성능 개선의 엔진 기준은 0.8.6을 유지합니다.
+WASM 파일 하나를 운영 중 교체하거나 업스트림 커밋마다 자동으로 운영에 반영하지 않습니다. 성능 개선 당시의 비교 기준은 0.8.6입니다.
