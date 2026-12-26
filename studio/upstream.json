@@ -1,8 +1,8 @@
 {
-  "version": "0.9.2",
+  "version": "0.9.3",
   "repository": "https://github.com/edwardkim/rhwp.git",
-  "commit": "c5208776a4d6c53eb228ad240a5253f79934eb19",
-  "archiveSha256": "988a9b1df7ddcaa5ad479f02cf925b75de3dc84abae6d478913347dcb44d6773",
+  "commit": "d29161a12171a8dab4982089752b25414fd2bd4f",
+  "archiveSha256": "3b358162ef3fd21313c7059f1f16a4a949bda2c416b49c530fba330d0215e642",
   "paths": [
     "rhwp-studio",
     "rhwp-shared",
